@@ -75,6 +75,22 @@ Une transcription bâclée aurait presque certainement laissé au moins un
 doublon ou une incohérence de format sur 242 lignes ; l'absence totale n'est
 pas une preuve d'exactitude parfaite mais un signal de fiabilité fort.
 
+## Mise à jour du 4 décembre 2026
+
+D'après le fichier `mise_a_jour.xlsx` et les indications de Gislain :
+
+- **C312 à C325** (liste 4) : lieu de service, ville, téléphone et e-mail
+  renseignés. Libellés harmonisés sur la convention du tableau
+  (`DD-MINDCAF/Lékié`, `SDC-MINDCAF/Faro-et-Déo`, `SGI Ingénierie Cameroun`).
+  Tignère ajoutée à `lib/villes.js` (Adamaoua). C323 (KANMEGNE MBAKAM Julien)
+  n'a que « France » comme lieu : il reste dans la liste, hors carte.
+- **B129, EBANG Isaac Thierry** (liste 3) : ajouté en fin de liste (n°138),
+  Service régional du cadastre du Sud, Ebolowa.
+- **C298, MBOU FOBASSO Jessica** : cabinet corrigé en « SHEE System »,
+  téléphone corrigé en 696 25 97 13.
+
+Liste 3 : 138 entrées ; total : 258.
+
 ## Ce qui reste ouvert
 
 1. **Certitude au caractère près sur les listes 3 et 4.** Pas atteinte pour

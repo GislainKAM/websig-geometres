@@ -1640,6 +1640,15 @@
         "adresse": "Maroua",
         "contact": "677857913 / 696134090",
         "email": "tafraicheur@yahoo.fr"
+      },
+      {
+        "numero": "138",
+        "nom": "EBANG Isaac Thierry",
+        "matricule": "B129",
+        "lieu_service": "SRC-MINDCAF/Sud",
+        "adresse": "Ebolowa",
+        "contact": "653052113",
+        "email": "isaactiti@gmail.com"
       }
     ],
     "geometres_topographes": [
@@ -2070,9 +2079,9 @@
         "numero": "48",
         "nom": "MBOU FOBASSO Jessica",
         "matricule": "C298",
-        "lieu_service": "SHEE Systm",
+        "lieu_service": "SHEE System",
         "adresse": "Yaoundé",
-        "contact": "696269713",
+        "contact": "696259713",
         "email": "jessicambou2001@gmail.com"
       },
       {
@@ -2196,30 +2205,30 @@
         "numero": "62",
         "nom": "ANANGA ANANGA Paul Franck",
         "matricule": "C312",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "DD-MINDCAF/Lékié",
+        "adresse": "Monatélé",
+        "contact": "697117646",
+        "email": "anangapaul3@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "63",
         "nom": "FOTSO TUEDJO Reine Ingrid",
         "matricule": "C313",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "Geomatic Strategy",
+        "adresse": "Yaoundé",
+        "contact": "673715963",
+        "email": "ngrdfotso@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "64",
         "nom": "KENGNE NGONDA TASSI Cyntia",
         "matricule": "C314",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "CABTE Sarl",
+        "adresse": "Yaoundé",
+        "contact": "694036619",
+        "email": "cyntiakengne@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
@@ -2227,19 +2236,19 @@
         "nom": "MEKANDA YAKAN Eugene Salomon",
         "matricule": "C315",
         "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "adresse": "Yaoundé",
+        "contact": "694021223",
+        "email": "eugmek@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "66",
         "nom": "NKEMEGNE SIKALI Solange",
         "matricule": "C316",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "NIS SARL",
+        "adresse": "Yaoundé",
+        "contact": "671660556",
+        "email": "solangesikali13@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
@@ -2247,9 +2256,9 @@
         "nom": "TCHIO TSE Ulrich Vianney",
         "matricule": "C317",
         "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "adresse": "Yaoundé",
+        "contact": "691846439",
+        "email": "vianneyu9@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
@@ -2257,49 +2266,49 @@
         "nom": "MATANG TCHINDA Benedicte",
         "matricule": "C318",
         "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "adresse": "Yaoundé",
+        "contact": "698897857",
+        "email": "matangbenedicte@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "69",
         "nom": "OLOMO NDJOUKOU Raphaëlle Josée",
         "matricule": "C319",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "SGI Ingénierie Cameroun",
+        "adresse": "Yaoundé",
+        "contact": "656420897",
+        "email": "raphaellejoseeolomondjonkou@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "70",
         "nom": "BOGLA André Roger Junior",
         "matricule": "C320",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "SATEC Engineering Sarl",
+        "adresse": "Yaoundé",
+        "contact": "693393017",
+        "email": "andrbogla@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "71",
         "nom": "MBONG Aicha KANG Saïdou",
         "matricule": "C321",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "NIS SARL",
+        "adresse": "Yaoundé",
+        "contact": "671344209",
+        "email": "aichakang@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "72",
         "nom": "ALIOUM Amadou",
         "matricule": "C322",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "SDC-MINDCAF/Faro-et-Déo",
+        "adresse": "Tignère",
+        "contact": "675309412",
+        "email": "alioum235@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
@@ -2307,29 +2316,29 @@
         "nom": "KANMEGNE MBAKAM Julien",
         "matricule": "C323",
         "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "adresse": "France",
+        "contact": "+33 7 67 02 34 01",
+        "email": "julien_kanmegne@yahoo.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "74",
         "nom": "KOTE KOTE FOURZEK Jacques Raymond",
         "matricule": "C324",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "MINTP",
+        "adresse": "Yaoundé",
+        "contact": "698380432",
+        "email": "raymondkote@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       },
       {
         "numero": "75",
         "nom": "EPONGO Brice Chancel",
         "matricule": "C325",
-        "lieu_service": "",
-        "adresse": "",
-        "contact": "",
-        "email": "",
+        "lieu_service": "GEOMAT 2000",
+        "adresse": "Yaoundé",
+        "contact": "656480518",
+        "email": "bricechancelepongo@gmail.com",
         "decision": "Décision n°017/OGEC/PC/2026 du 28 juillet 2026"
       }
     ]
@@ -2337,9 +2346,9 @@
   "totaux": {
     "geometres_autorises": 40,
     "geometres_experts_honoraires": 5,
-    "geometres_experts": 137,
+    "geometres_experts": 138,
     "geometres_topographes": 75,
-    "total": 257
+    "total": 258
   },
   "date_verification": "2026-08-19"
 }
