@@ -347,12 +347,21 @@ export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source 
       finCharge.current = setTimeout(() => patch({ carteOk: true }), 4000);
     }
   };
+  // Deux temps, chacun dans son propre passage de l'effet : passer à
+  // 'sortie' relance l'effet, dont le nettoyage annulerait un second
+  // minuteur posé en même temps — l'écran resterait alors, invisible,
+  // par-dessus l'annuaire et intercepterait tous les clics.
   React.useEffect(() => {
-    if (s.charge !== 'actif' || !s.carteOk) return undefined;
-    clearTimeout(finCharge.current);
-    const t1 = setTimeout(() => patch({ charge: 'sortie' }), 450);
-    const t2 = setTimeout(() => patch({ charge: null }), 700);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    if (s.charge === 'actif' && s.carteOk) {
+      clearTimeout(finCharge.current);
+      const t = setTimeout(() => patch({ charge: 'sortie' }), 450);
+      return () => clearTimeout(t);
+    }
+    if (s.charge === 'sortie') {
+      const t = setTimeout(() => patch({ charge: null }), 260);
+      return () => clearTimeout(t);
+    }
+    return undefined;
   }, [s.charge, s.carteOk, patch]);
   React.useEffect(() => () => clearTimeout(finCharge.current), []);
   const onCarteReady = React.useCallback(() => patch({ carteOk: true }), [patch]);
