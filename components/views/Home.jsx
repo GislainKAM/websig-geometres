@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icon } from '../ui/index.js';
+import { Aerial } from '../Bits.jsx';
 
 // Villes proposées en raccourci, par ordre d'usage courant (capitales de
 // région d'abord), réduites à celles qui ont au moins un membre.
@@ -12,9 +13,7 @@ export function Home({ A }) {
   const nRegions = Object.keys(regCount).filter(r => r !== 'Hors Cameroun').length;
   const unite = cab ? [['cabinet', 'cabinets'], ['firm', 'firms']] : [['géomètre', 'géomètres'], ['surveyor', 'surveyors']];
   const cartes = RACCOURCIS.filter(v => cityCount[v]).slice(0, 6)
-    .map(v => ({ ville: v, count: cityCount[v] }));
-  // Jauge : part de la ville la mieux pourvue (6 % minimum pour rester visible).
-  const plusGrand = Math.max(1, ...cartes.map(c => c.count));
+    .map(v => ({ ville: v, count: cityCount[v], info: villes.find(x => x.ville === v) }));
   const nbMembres = donnees.length;
 
   return (
@@ -26,13 +25,14 @@ export function Home({ A }) {
 
       <div className="home__villes">
         {cartes.map(c => (
-          <button key={c.ville} type="button" className="ville-tuile" onClick={() => runSearch(c.ville)}
+          <button key={c.ville} type="button" className="ville-carte" onClick={() => runSearch(c.ville)}
             aria-label={`${c.ville} : ${pl(c.count, unite[0], unite[1])}`}>
-            <span className="ville-tuile__haut">
-              <span className="ville-tuile__nom">{c.ville}</span>
-              <span className="ville-tuile__n">{c.count}</span>
+            <Aerial lat={c.info.lat} lon={c.info.lon} z={15} demiLargeur={110} demiHauteur={60} />
+            <span className="ville-carte__voile" aria-hidden="true" />
+            <span className="ville-carte__pied">
+              <span className="ville-carte__nom">{c.ville}</span>
+              <span className="ville-carte__n">{c.count}</span>
             </span>
-            <span className="ville-tuile__jauge" aria-hidden="true"><span style={{ width: Math.max(6, Math.round(c.count / plusGrand * 100)) + '%' }} /></span>
           </button>
         ))}
       </div>

@@ -680,15 +680,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .panel__vue { min-height: 100%; animation: vue 280ms cubic-bezier(.2, .7, .2, 1) backwards; } /* backwards : après l'entrée, plus de translate, sinon la barre fixe de la fiche se cale sur ce bloc */
 @keyframes vue { from { opacity: 0; translate: 14px 0; } to { opacity: 1; translate: 0 0; } }
 
-/* Accueil : tuiles claires avec jauge, au lieu des vignettes aériennes. */
-.ville-tuile { display: flex; flex-direction: column; gap: 10px; min-height: 84px; padding: 14px; text-align: left; background: var(--surface); border: 1px solid var(--filet); border-radius: 2px; transition: var(--transition); }
-.ville-tuile:hover { border-color: var(--bleu); background: #F7FBFF; }
-.ville-tuile__haut { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.ville-tuile__nom { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
-.ville-tuile__n { font-size: 14px; color: var(--bleu-fonce); }
-.ville-tuile__jauge { height: 4px; background: #EEEBE4; }
-.ville-tuile__jauge span { display: block; height: 4px; background: var(--bleu); transform-origin: left; animation: jauge 600ms cubic-bezier(.2, .7, .2, 1) 120ms both; }
-@keyframes jauge { from { transform: scaleX(0); } }
+/* Accueil : les vignettes aériennes des villes sont conservées (demande du 11 décembre) ; l'encart du numéro passe en bleu pâle. */
 .home__numero { background: var(--bleu-pale); color: var(--encre); border: 1px solid #B9DDFB; }
 .home__numero-d { opacity: 1; color: #3D3A35; }
 .home__numero-ex { border-color: var(--bleu); background: var(--surface); color: var(--bleu-actif); font-size: 20px; }
@@ -703,7 +695,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .rang:hover .rang__num svg { transform: translateX(3px); }
 
 /* Fiches : en-tête clair, statut coché en bandeau. */
-.fiche__tete { min-height: 0; background: var(--surface); border-bottom: 1px solid var(--filet); padding: 20px 24px; }
+/* L'en-tête de la fiche (nom, catégorie) reste en haut pendant le défilement,
+   comme la barre de navigation. */
+.fiche__tete { position: sticky; top: 0; z-index: 4; min-height: 0; background: var(--surface); border-bottom: 1px solid var(--filet); padding: 16px 24px; }
 .fiche__tete-in { align-items: center; }
 .fiche__nom { color: var(--encre); }
 .fiche__type { color: var(--encre-2); opacity: 1; }
@@ -783,7 +777,7 @@ div.rang--bord:hover { background: var(--surface); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entre, .choix__corps--sortie, .chargement__in, .chargement--sortie, .panel__vue, .rang, .ville-tuile__jauge span, .fiche__barre, .chargement__etapes li, .chargement__case svg { animation: none !important; opacity: 1; }
+  .entre, .choix__corps--sortie, .chargement__in, .chargement--sortie, .panel__vue, .rang, .fiche__barre, .chargement__etapes li, .chargement__case svg { animation: none !important; opacity: 1; }
   .chargement--sortie { opacity: 0; }
   .parcelle__trace { animation: none; stroke-dashoffset: 0; }
   .parcelle__borne { animation: none; opacity: 1; }
