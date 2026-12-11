@@ -1,4 +1,5 @@
 import { getGeometres, getVilles, getNonLocalisesCount, SOURCE } from '../lib/geometres.js';
+import { getCabinets } from '../lib/cabinets.js';
 import { AnnuaireApp } from '../components/AnnuaireApp.jsx';
 
 // Toutes les colonnes du Tableau OGEC sont publiables (décision du 17 août
@@ -9,10 +10,12 @@ export default function Home() {
   const geometres = getGeometres();
   const villes = getVilles();
   const nonLocalises = getNonLocalisesCount();
+  const cabinets = getCabinets();
 
   return (
     <AnnuaireApp
       geometres={geometres}
+      cabinets={cabinets}
       villes={villes}
       source={SOURCE}
       nonLocalises={nonLocalises}

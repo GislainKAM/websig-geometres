@@ -17,3 +17,5 @@ dist/
 # Graphe de connaissance graphify — dérivé du code, reconstructible par
 # `python -m graphify update .`, et graph.html pèse lourd.
 graphify-out/
+
+lancer-dev.bat
