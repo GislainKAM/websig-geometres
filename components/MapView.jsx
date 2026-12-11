@@ -92,7 +92,7 @@ function elementRepere(classe, etiquette) {
 
 export function MapView({
   membres, villes, selectedId, selectedNom, onSelect, onPickVille,
-  me, repLoc, pickMode, onPick, padding, labels, registerApi, focus
+  me, repLoc, pickMode, onPick, padding, labels, registerApi, focus, onReady
 }) {
   const focusRef = React.useRef(focus);
   focusRef.current = focus;
@@ -237,6 +237,26 @@ export function MapView({
     map.getSource('masque').setData(buildMask(focus));
     map.getSource('focus-contour').setData(buildFocusOutline(focus));
     map.setLayoutProperty('focus-ligne', 'visibility', focus ? 'visible' : 'none');
+  }, [pret, focus]);
+
+  // Carte prête (style et couches chargés) : sert à l'écran de chargement,
+  // qui ne dure jamais plus que le vrai chargement.
+  const onReadyRef = React.useRef(onReady);
+  onReadyRef.current = onReady;
+  React.useEffect(() => { if (pret && onReadyRef.current) onReadyRef.current(); }, [pret]);
+
+  // Onde sur la ville ciblée par la recherche : dit « c'est ici » sans
+  // ajouter de couche à la carte. Décorative (aria-hidden).
+  const ondeRef = React.useRef(null);
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (ondeRef.current) { ondeRef.current.remove(); ondeRef.current = null; }
+    if (!map || !pret || !focus) return;
+    const el = document.createElement('div');
+    el.className = 'onde-ville';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<span></span>';
+    ondeRef.current = new maplibregl.Marker({ element: el }).setLngLat([focus.lon, focus.lat]).addTo(map);
   }, [pret, focus]);
 
   // --- Données : membres (épingles et amas) et villes (carrés) ---

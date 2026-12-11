@@ -2,6 +2,7 @@ import React from 'react';
 import { PROFILS, PROFIL_CABINET } from '../lib/geometres.js';
 import { initiales } from '../lib/cabinets.js';
 import { chemin } from '../lib/config.js';
+import { Icon } from './ui/index.js';
 import { lonToPx, latToPx } from '../lib/geo.js';
 import { symboleURI, BUSTE } from '../lib/markers.js';
 
@@ -68,15 +69,34 @@ export function Aerial({ lat, lon, z, demiLargeur, demiHauteur }) {
  * Cabinets). Boutons radio, pas des onglets : le choix change ce que la
  * recherche, la liste et la carte montrent. Cible tactile 44 px.
  */
-export function Bascule({ valeur, options, onChange, label }) {
+export function Bascule({ valeur, options, onChange, label, className }) {
   return (
-    <div role="radiogroup" aria-label={label} className="bascule">
+    <div role="radiogroup" aria-label={label} className={`bascule${className ? ' ' + className : ''}`} data-pos={Math.max(0, options.findIndex(o => o.v === valeur))}>
+      <span className="bascule__curseur" aria-hidden="true" />
       {options.map(o => (
         <button
           key={o.v} type="button" role="radio" aria-checked={valeur === o.v}
           className={`bascule__opt${valeur === o.v ? ' bascule__opt--on' : ''}`} onClick={() => onChange(o.v)}
         >{o.l}</button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Barre d'actions d'une fiche, collée au bas de l'écran sur mobile (le
+ * geste le plus fréquent, appeler, reste sous le pouce pendant la lecture).
+ * Masquée sur ordinateur, où la fiche montre déjà ses boutons.
+ */
+export function BarreFiche({ A, tel, onPartager, onSignaler }) {
+  const { T, t } = A;
+  return (
+    <div className="fiche__barre">
+      {tel ? (
+        <a className="btn btn--primary btn--lg fiche__barre-appel" href={'tel:' + tel.compose}><Icon name="phone" />{T('Appeler le ', 'Call ')}{tel.affiche}</a>
+      ) : <span className="fiche__barre-vide" />}
+      <button type="button" className="fiche__barre-ic" aria-label={t.share} onClick={onPartager}><Icon name="share" /></button>
+      <button type="button" className="fiche__barre-ic" aria-label={t.report} onClick={onSignaler}><Icon name="flag" /></button>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { Button, Input, Toast, Icon } from './ui/index.js';
 import { Sym, Bascule } from './Bits.jsx';
 import { Onboarding } from './views/Onboarding.jsx';
 import { Choix } from './views/Choix.jsx';
+import { Chargement } from './views/Chargement.jsx';
 import { DetailCabinet } from './views/DetailCabinet.jsx';
 import { Home } from './views/Home.jsx';
 import { Places } from './views/Places.jsx';
@@ -49,7 +50,7 @@ const INITIAL = {
   sel: null, geoState: null, me: null,
   sheet: 'mid', dragH: null, mapOpen: false,
   legendOpen: null, toast: null, rep: null, faqQ: '', faqOpen: 0, pq: '',
-  lang: 'FR'
+  lang: 'FR', charge: null, carteOk: false
 };
 
 export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source }) {
@@ -333,11 +334,29 @@ export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source 
     if (mapApi.current) mapApi.current.overview();
   };
 
+  // Depuis la page de transition, l'annuaire s'ouvre derrière l'écran de
+  // chargement, qui s'efface dès que la carte est prête (plafond de 4 s si
+  // la carte ne répond pas, hors connexion par exemple).
+  const finCharge = React.useRef(null);
   const choisirOutil = o => {
     if (o === outil && s.screen === 'app') return;
-    goHome({ outil: o, screen: 'app', textQ: '', q: '', region: TOUTES, city: TOUTES });
+    const depuisChoix = s.screen === 'choix';
+    goHome({ outil: o, screen: 'app', textQ: '', q: '', region: TOUTES, city: TOUTES, ...(depuisChoix ? { charge: 'actif', carteOk: false } : {}) });
+    if (depuisChoix) {
+      clearTimeout(finCharge.current);
+      finCharge.current = setTimeout(() => patch({ carteOk: true }), 4000);
+    }
   };
-  const versChoix = () => { geoToken.current += 1; patch({ screen: 'choix', view: 'home', stack: [], sel: null, q: '', qErr: '', textQ: '', anchor: null, geoState: null }); };
+  React.useEffect(() => {
+    if (s.charge !== 'actif' || !s.carteOk) return undefined;
+    clearTimeout(finCharge.current);
+    const t1 = setTimeout(() => patch({ charge: 'sortie' }), 450);
+    const t2 = setTimeout(() => patch({ charge: null }), 700);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [s.charge, s.carteOk, patch]);
+  React.useEffect(() => () => clearTimeout(finCharge.current), []);
+  const onCarteReady = React.useCallback(() => patch({ carteOk: true }), [patch]);
+  const versChoix = () => { geoToken.current += 1; patch({ screen: 'choix', view: 'home', stack: [], sel: null, q: '', qErr: '', textQ: '', anchor: null, geoState: null, carteOk: false, charge: null }); };
 
   const setLang = l => { ecrireStockage('ogec-lang', l); patch({ lang: l }); };
   const finOnboarding = () => { ecrireStockage('ogec-onb', '1'); patch({ screen: 'choix' }); };
@@ -416,6 +435,10 @@ export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source 
             <span className="head__t2">{t.appSub}</span>
           </span>
         </button>
+        <Bascule
+          className="bascule--tete hide-mobile" valeur={outil} onChange={choisirOutil} label={T('Que vérifier ?', 'What to check?')}
+          options={[{ v: 'geometres', l: T('Géomètres', 'Surveyors') }, { v: 'cabinets', l: T('Cabinets', 'Firms') }]}
+        />
         <span className="head__fill" />
         <button type="button" className="head__lang" onClick={() => setLang(en ? 'FR' : 'EN')} aria-label={t.switchLang} lang={en ? 'fr' : 'en'}>{en ? 'FR' : 'EN'}</button>
         <Button variant="ghost" className="head__btn" onClick={() => go('help', { faqQ: '' })}><Icon name="help" /><span className="hide-mobile">{t.help}</span></Button>
@@ -426,7 +449,7 @@ export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source 
 
       <form role="search" className="app__search" onSubmit={e => { e.preventDefault(); runSearch(); }}>
         <Bascule
-          valeur={outil} onChange={choisirOutil} label={T('Que vérifier ?', 'What to check?')}
+          className="bascule--recherche" valeur={outil} onChange={choisirOutil} label={T('Que vérifier ?', 'What to check?')}
           options={[{ v: 'geometres', l: T('Géomètres', 'Surveyors') }, { v: 'cabinets', l: T('Cabinets', 'Firms') }]}
         />
         <div className="search__row">
@@ -457,7 +480,7 @@ export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source 
           onSelect={onMapSelect} onPickVille={onPickVille}
           me={s.me} repLoc={view === 'report' && s.rep ? s.rep.loc : null}
           pickMode={!!reportPick} onPick={loc => setRep({ loc })}
-          padding={mapPadding} labels={mapLabels} focus={focus} registerApi={registerApi}
+          padding={mapPadding} labels={mapLabels} focus={focus} registerApi={registerApi} onReady={onCarteReady}
         />
         {offline ? (
           <div className="map__offline"><div className="map__offline-box">{t.offlineMap}</div></div>
@@ -510,7 +533,10 @@ export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source 
         ) : null}
 
         <div className="panel__body">
-          <Vue A={A} />
+          {/* La clé rejoue l'entrée de la vue (globals.css, .panel__vue) à chaque changement d'écran ou de fiche. */}
+          <div className="panel__vue" key={view + (view === 'detail' ? ':' + s.sel : '')}>
+            <Vue A={A} />
+          </div>
         </div>
       </section>
 
@@ -522,6 +548,8 @@ export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source 
           <Icon name={s.mapOpen ? 'list' : 'globe'} />{s.mapOpen ? T('Liste', 'List') : T('Carte', 'Map')}
         </button>
       ) : null}
+
+      {s.charge ? <Chargement A={A} /> : null}
 
       {s.toast ? (
         <div className="toast-zone">

@@ -139,7 +139,7 @@ export function Results({ A }) {
             ) : (
               <li key={l.m.id}>
                 {l.m.profil === 'cabinet' ? (
-                  <button type="button" className="rang" onClick={() => openDetail(l.m)}>
+                  <button type="button" className="rang" style={{ animationDelay: Math.min(i, 14) * 30 + 'ms' }} onClick={() => openDetail(l.m)}>
                     <span className="rang__av">
                       <Vignette cabinet={l.m} />
                       <span className="rang__sym"><Sym profil="cabinet" size={10} /></span>
@@ -155,7 +155,7 @@ export function Results({ A }) {
                     <span className="rang__num">{l.m.agrements.join(' ')}<Icon name="chevR" /></span>
                   </button>
                 ) : (
-                <button type="button" className="rang" onClick={() => openDetail(l.m)}>
+                <button type="button" className="rang" style={{ animationDelay: Math.min(i, 14) * 30 + 'ms' }} onClick={() => openDetail(l.m)}>
                   <span className="rang__av">
                     <Avatar profil={l.m.profil} />
                     <span className="rang__sym"><Sym profil={l.m.profil} size={10} /></span>

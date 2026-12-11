@@ -45,6 +45,16 @@ recherche.
   `lib/cabinets.js`, dérivées de la seule liste 1 du tableau (39 cabinets).
   Liens : `#outil=cabinets`, `#s=cabinet&id=cab-soprafair`,
   `#s=results&q=Douala&outil=cabinets`.
+- **Refonte légère du 11 décembre 2026** (maquette Claude Design « Page de
+  transition — Annuaire OGEC ») : page de transition claire (barre blanche
+  sur filet tricolore, deux cartes), écran de chargement « bornage » qui
+  dure le temps réel d'initialisation de la carte (`MapView` → `onReady`,
+  plafond 4 s, invisible sous 150 ms), sélecteur Géomètres / Cabinets dans
+  l'en-tête avec curseur glissant, recherche sur fond blanc, tuiles de
+  villes à jauge au lieu des vignettes aériennes, entrées animées des vues
+  et des lignes, fiches à en-tête clair avec statut coché, barre d'appel
+  fixe sur mobile, onde sur la ville ciblée. Mouvement coupé sous
+  `prefers-reduced-motion`.
 - Aide et questions fréquentes, « comment lire la carte », À propos et
   sources (fraîcheur dérivée de la source), présentation (plus affichée
   d'office depuis la page de transition : « Comment ça marche ? » et menu).

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Badge, Icon } from '../ui/index.js';
-import { Avatar, Aerial, Vignette } from '../Bits.jsx';
+import { Avatar, Vignette, BarreFiche } from '../Bits.jsx';
 import { dateCourte } from '../../lib/i18n.js';
 import { cabinetDe, cabinetsEnInterim } from '../../lib/cabinets.js';
 
@@ -29,12 +29,9 @@ export function Detail({ A }) {
   return (
     <article className="fiche" data-screen-label="04 Fiche">
       <div className="fiche__tete">
-        {m.villeResolue ? <Aerial lat={m.centre[0]} lon={m.centre[1]} z={16} demiLargeur={260} demiHauteur={110} /> : null}
-        <span className="fiche__voile" aria-hidden="true" />
         <div className="fiche__tete-in">
-          <Avatar profil={m.profil} size={64} bordure />
+          <Avatar profil={m.profil} size={64} />
           <div className="fiche__qui">
-            <Badge tone={honoraire ? 'neutre' : 'agree'} onDark>{honoraire ? T('Membre honoraire', 'Honorary member') : t.registered}</Badge>
             <h1 className="fiche__nom">{m.nom}</h1>
             <div className="fiche__type">{C[m.profil].label} · {m.ville || T('Ville non renseignée', 'Town not given')}</div>
           </div>
@@ -42,6 +39,10 @@ export function Detail({ A }) {
       </div>
 
       <div className="fiche__corps">
+        <div className={`fiche__statut${honoraire ? ' fiche__statut--neutre' : ''}`}>
+          {honoraire ? <Icon name="info" /> : <Icon name="check" />}
+          <span><strong>{honoraire ? T('Membre honoraire', 'Honorary member') : t.registered}</strong>{honoraire ? '' : ' · ' + C[m.profil].chip}</span>
+        </div>
         <dl className="dl">
           <div className="dl__c dl__c--2"><dt>{t.regNo}</dt><dd className="dl__num">{m.identifiant}</dd></div>
           {m.cabinet && !cab ? <div className="dl__c dl__c--2"><dt>{t.org}</dt><dd>{m.cabinet}</dd></div> : null}
@@ -52,7 +53,7 @@ export function Detail({ A }) {
 
         {!honoraire && principal ? (
           <div className="fiche__appels">
-            <a className="btn btn--primary btn--lg btn--full" href={'tel:' + principal.compose}>
+            <a className="btn btn--primary btn--lg btn--full fiche__appel1" href={'tel:' + principal.compose}>
               <Icon name="phone" />{T('Appeler le ', 'Call ')}{principal.affiche}
             </a>
             {autres.map(p => (
@@ -94,6 +95,7 @@ export function Detail({ A }) {
         {m.decision ? <p className="fiche__source">{T('Inscrit par la ', 'Registered by ')}{m.decision.replace(/^Décision/, T('décision', 'Decision'))}{T('. Coordonnées non communiquées.', '. Contact details not provided.')}</p> : null}
         <p className="fiche__source">{T('Source : tableau de l\'Ordre 2026 · ', 'Source: 2026 Register of the Order · ')}{fraicheur}</p>
       </div>
+      <BarreFiche A={A} tel={!honoraire ? principal : null} onPartager={partager} onSignaler={() => openReport(m.identifiant, 'fiche')} />
     </article>
   );
 }

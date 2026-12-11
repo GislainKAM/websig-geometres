@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Badge, Icon } from '../ui/index.js';
-import { Vignette, Aerial, Avatar } from '../Bits.jsx';
+import { Vignette, Avatar, BarreFiche } from '../Bits.jsx';
 import { dateCourte } from '../../lib/i18n.js';
 
 /**
@@ -47,12 +47,9 @@ export function DetailCabinet({ A }) {
   return (
     <article className="fiche" data-screen-label="04b Fiche cabinet">
       <div className="fiche__tete">
-        {c.villeResolue ? <Aerial lat={c.centre[0]} lon={c.centre[1]} z={16} demiLargeur={260} demiHauteur={110} /> : null}
-        <span className="fiche__voile" aria-hidden="true" />
         <div className="fiche__tete-in">
-          <Vignette cabinet={c} size={64} bordure />
+          <Vignette cabinet={c} size={64} />
           <div className="fiche__qui">
-            <Badge tone="agree" onDark>{T('Cabinet d\'un géomètre agréé', 'Firm of an approved surveyor')}</Badge>
             <h1 className="fiche__nom">{c.nom}</h1>
             <div className="fiche__type">{T('Cabinet', 'Firm')} · {c.ville || T('Ville non renseignée', 'Town not given')}</div>
           </div>
@@ -60,6 +57,10 @@ export function DetailCabinet({ A }) {
       </div>
 
       <div className="fiche__corps">
+        <div className="fiche__statut">
+          <Icon name="check" />
+          <span><strong>{T('Cabinet d\'un géomètre agréé', 'Firm of an approved surveyor')}</strong>{T(' · au tableau 2026', ' · 2026 register')}</span>
+        </div>
         <dl className="dl">
           <div className="dl__c dl__c--2"><dt>{c.agrements.length > 1 ? T('N° d\'agrément des géomètres', 'Surveyors\' approval nos.') : T('N° d\'agrément du géomètre', 'Surveyor\'s approval no.')}</dt><dd className="dl__num">{c.agrements.join(' · ')}</dd></div>
           <div className="dl__c"><dt>{T('Ville', 'Town')}</dt><dd>{c.ville || '—'}{c.bp ? <><br />{c.bp}</> : null}</dd></div>
@@ -70,7 +71,7 @@ export function DetailCabinet({ A }) {
 
         {principal ? (
           <div className="fiche__appels">
-            <a className="btn btn--primary btn--lg btn--full" href={'tel:' + principal.compose}>
+            <a className="btn btn--primary btn--lg btn--full fiche__appel1" href={'tel:' + principal.compose}>
               <Icon name="phone" />{T('Appeler le ', 'Call ')}{principal.affiche}
             </a>
             {autres.map(p => (
@@ -104,6 +105,7 @@ export function DetailCabinet({ A }) {
         <p className="fiche__source">{T('Le point sur la carte est la ville déclarée, pas l\'adresse du cabinet.', 'The point on the map is the declared town, not the firm\'s address.')}</p>
         <p className="fiche__source">{T('Source : tableau de l\'Ordre 2026, liste des Géomètres-Experts agréés en clientèle privée · ', 'Source: 2026 Register of the Order, list of Chartered Surveyors approved for private practice · ')}{fraicheur}</p>
       </div>
+      <BarreFiche A={A} tel={principal} onPartager={partager} onSignaler={() => openReport(c.id, 'fiche')} />
     </article>
   );
 }

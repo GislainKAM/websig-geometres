@@ -55,7 +55,10 @@ lançant l'app (`.claude/launch.json` déclare la cible `websig-dev`).
   Ne jamais réintroduire de dépendance `file:` vers `websig-platform` :
   ça marche en local et casse en CI/Docker. Une évolution du design system
   ne se propage pas ici automatiquement. Règles à ne pas enfreindre : rayon
-  0/2 px, filet 1 px, aucune ombre, une seule transition (120 ms), cible
+  0/2 px, filet 1 px, aucune ombre, transitions de 120 ms (exception
+  assumée le 11 décembre 2026 : animations d'entrée, de choix et de
+  chargement de la maquette Claude Design, toutes coupées sous
+  `prefers-reduced-motion`, voir la fin de `globals.css`), cible
   tactile 44 px, `--bleu` réservé aux symboles (le texte et les boutons
   bleus utilisent `--bleu-fonce`, seul à passer le contraste).
 - **Les données sont bundlées au build.** `lib/geometres.js` importe
