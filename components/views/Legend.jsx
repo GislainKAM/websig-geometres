@@ -4,9 +4,11 @@ import { Sym } from '../Bits.jsx';
 
 /** Comment lire la carte : cinq lignes, chacune un symbole et une phrase. */
 export function Legend({ A }) {
-  const { t, back } = A;
+  const { t, T, back, cab } = A;
   const lignes = [
-    { sym: (
+    cab ? { sym: <Sym profil="cabinet" size={16} />, titre: T('Un symbole = un cabinet', 'One symbol = one firm'),
+      texte: T('Carré bleu foncé avec un bâtiment : cabinet d\'un Géomètre-Expert agréé en clientèle privée. Il est placé dans la ville déclarée au tableau, pas à son adresse.', 'Dark blue square with a building: firm of a Chartered Surveyor approved for private practice. It is placed in the town declared in the register, not at its address.') }
+      : { sym: (
       <div className="lg__col">{['privee', 'experts', 'topo'].map(k => <Sym key={k} profil={k} size={16} />)}</div>
     ), titre: t.lg1, texte: t.lg1t },
     { sym: <span className="lg__nombre">12</span>, titre: t.lg2, texte: t.lg2t },

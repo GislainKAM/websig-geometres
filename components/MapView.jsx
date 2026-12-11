@@ -2,7 +2,7 @@
 import React from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { PROFILS } from '../lib/geometres.js';
+import { PROFILS, PROFIL_CABINET } from '../lib/geometres.js';
 import { symboleSVG, regroupementSVG, svgToImage } from '../lib/markers.js';
 import { CAMEROUN, CAMEROUN_BBOX, buildMask, buildFocusOutline } from '../lib/cameroun.js';
 
@@ -71,7 +71,7 @@ async function chargerImages(map, vivant) {
     if (!map.hasImage(nom)) map.addImage(nom, img, { pixelRatio: 2 });
     return true;
   };
-  for (const p of PROFILS) {
+  for (const p of PROFILS.concat([PROFIL_CABINET])) {
     if (!(await ajouter('pin-' + p.slug, symboleSVG(p.symbole, false, 2)))) return false;
     if (!(await ajouter('pin-' + p.slug + '-actif', symboleSVG(p.symbole, true, 2)))) return false;
   }

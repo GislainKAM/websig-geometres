@@ -25,7 +25,7 @@ function lieuProche(coord, villes) {
 function composerMessage(rep, membre, villes) {
   const type = TYPES.FR.find(x => x.v === rep.type);
   const lignes = [`Objet : ${type ? type.l : 'Signalement'}`];
-  if (membre) lignes.push(`Concerne : ${membre.nom} · ${membre.identifiant}`);
+  if (membre) lignes.push(membre.profil === 'cabinet' ? `Concerne : cabinet ${membre.nom} · agrément ${membre.agrements.join(', ')}` : `Concerne : ${membre.nom} · ${membre.identifiant}`);
   if (rep.loc) {
     const [lat, lon] = rep.loc;
     const proche = lieuProche(rep.loc, villes);
@@ -33,7 +33,7 @@ function composerMessage(rep, membre, villes) {
   }
   lignes.push('', rep.desc.trim());
   if (rep.phone.trim()) lignes.push('', `Téléphone pour me rappeler : ${rep.phone.trim()}`);
-  lignes.push('', '— Message préparé depuis la Carte des géomètres (ogec.cm).');
+  lignes.push('', '— Message préparé depuis l\'annuaire des géomètres et des cabinets (ogec.cm).');
   return lignes.join('\n');
 }
 
@@ -43,7 +43,7 @@ export function Report({ A }) {
   if (!rep) return null;
   const types = TYPES[en ? 'EN' : 'FR'];
   const maj = rep.type === 'maj';
-  const membre = rep.about ? geometres.find(m => m.identifiant === rep.about) : null;
+  const membre = rep.about ? (A.trouver(rep.about) || geometres.find(m => m.identifiant === rep.about)) : null;
   const errs = rep.errs || {};
   const proche = rep.loc ? lieuProche(rep.loc, villes) : null;
   const message = rep.step === 4 ? composerMessage(rep, membre, villes) : '';
@@ -82,7 +82,7 @@ export function Report({ A }) {
           </div>
         </div>
       ) : null}
-      {membre && rep.step < 4 ? <div className="rapport__sur">{t.about}<strong>{membre.nom} · {membre.identifiant}</strong></div> : null}
+      {membre && rep.step < 4 ? <div className="rapport__sur">{t.about}<strong>{membre.nom} · {membre.agrements ? membre.agrements.join(', ') : membre.identifiant}</strong></div> : null}
 
       {rep.step === 1 ? (
         <>

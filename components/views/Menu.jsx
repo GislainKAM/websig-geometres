@@ -2,9 +2,10 @@ import React from 'react';
 import { Icon } from '../ui/index.js';
 
 export function Menu({ A }) {
-  const { t, T, geometres, go, showAll, openReport, lang, setLang, patch } = A;
+  const { t, T, donnees, cab, go, showAll, openReport, lang, setLang, patch, choisirOutil } = A;
   const lignes = [
-    { ic: 'list', label: T('Voir tous les géomètres', 'See all surveyors') + ' · ' + geometres.length, onClick: showAll },
+    { ic: 'list', label: (cab ? T('Voir tous les cabinets', 'See all firms') : T('Voir tous les géomètres', 'See all surveyors')) + ' · ' + donnees.length, onClick: showAll },
+    { ic: 'search', label: cab ? T('Vérifier plutôt un géomètre', 'Check a surveyor instead') : T('Vérifier plutôt un cabinet', 'Check a firm instead'), onClick: () => choisirOutil(cab ? 'geometres' : 'cabinets') },
     { ic: 'help', label: t.mHelp, onClick: () => go('help', { faqQ: '' }) },
     { ic: 'info', label: t.howRead, onClick: () => go('legend') },
     { ic: 'flag', label: t.reportProblem, onClick: () => openReport(null, null) },

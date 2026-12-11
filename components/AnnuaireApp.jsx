@@ -2,8 +2,10 @@
 import React from 'react';
 import { MapView } from './MapView.jsx';
 import { Button, Input, Toast, Icon } from './ui/index.js';
-import { Sym } from './Bits.jsx';
+import { Sym, Bascule } from './Bits.jsx';
 import { Onboarding } from './views/Onboarding.jsx';
+import { Choix } from './views/Choix.jsx';
+import { DetailCabinet } from './views/DetailCabinet.jsx';
 import { Home } from './views/Home.jsx';
 import { Places } from './views/Places.jsx';
 import { Results } from './views/Results.jsx';
@@ -40,7 +42,7 @@ const lireStockage = (cle, defaut) => { try { return localStorage.getItem(cle) |
 const ecrireStockage = (cle, v) => { try { localStorage.setItem(cle, v); } catch (e) { /* stockage bloqué : sans conséquence */ } };
 
 const INITIAL = {
-  screen: 'app', view: 'home', stack: [],
+  screen: 'choix', outil: 'geometres', view: 'home', stack: [],
   q: '', qErr: '', textQ: '', anchor: null,
   ...filtresInitiaux(),
   draft: null, moreOpen: false,
@@ -50,7 +52,7 @@ const INITIAL = {
   lang: 'FR'
 };
 
-export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
+export function AnnuaireApp({ geometres, cabinets, villes, nonLocalises, source }) {
   const width = useViewport();
   const mobile = width != null && width < MOBILE_BP;
   const [s, setS] = React.useState(INITIAL);
@@ -74,28 +76,35 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
   const C = CAT[lang];
 
   // --- Démarrage : langue, présentation, lien partagé ---
-  // Liens partagés : #s=detail&id=A055 (fiche) et #s=results&q=Douala (recherche).
+  // Liens partagés : #s=detail&id=A055 (fiche), #s=cabinet&id=cab-soprafair
+  // (fiche cabinet), #s=results&q=Douala (recherche, + &outil=cabinets) et
+  // #outil=cabinets (l'outil directement, sans la page de transition).
   // Appliqués au chargement et à chaque changement de fragment (lien collé dans
   // l'onglet déjà ouvert).
   const lienRef = React.useRef(null);
   lienRef.current = h => {
     const st = h.get('s');
+    const outil = h.get('outil') === 'cabinets' ? 'cabinets' : h.get('outil') === 'geometres' ? 'geometres' : null;
     if (st === 'detail') {
       const m = geometres.find(g => g.identifiant === h.get('id'));
-      if (m) { patch({ screen: 'app' }); openDetail(m, true); }
+      if (m) { patch({ screen: 'app', outil: 'geometres' }); openDetail(m, true); }
+    } else if (st === 'cabinet') {
+      const c = cabinets.find(x => x.id === h.get('id'));
+      if (c) { patch({ screen: 'app', outil: 'cabinets' }); openDetail(c, true); }
     } else if (st === 'results' && h.get('q')) {
-      patch({ screen: 'app' });
-      runSearch(h.get('q'));
+      patch({ screen: 'app', outil: outil || 'geometres' });
+      runSearch(h.get('q'), outil || 'geometres');
+    } else if (outil) {
+      patch({ screen: 'app', outil });
     }
   };
   React.useEffect(() => {
     const lire = () => new URLSearchParams((location.hash || '').replace(/^#/, ''));
     const h = lire();
     const l = h.get('lang') ? (h.get('lang').toUpperCase() === 'EN' ? 'EN' : 'FR') : lireStockage('ogec-lang', 'FR');
-    const premiereVisite = lireStockage('ogec-onb', '') === '';
-    const p = { lang: l === 'EN' ? 'EN' : 'FR' };
-    if (premiereVisite && !h.get('s')) p.screen = 'onb';
-    patch(p);
+    // Arrivée : la page de transition (choisir l'outil) remplace la
+    // présentation automatique du premier passage, qui reste dans le menu.
+    patch({ lang: l === 'EN' ? 'EN' : 'FR' });
     setTimeout(() => lienRef.current(h), 0);
     const surChangement = () => lienRef.current(lire());
     window.addEventListener('hashchange', surChangement);
@@ -133,28 +142,35 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
     return () => { window.removeEventListener('pointerup', fin); window.removeEventListener('pointercancel', fin); };
   }, [patch]);
 
+  // --- Outil courant : géomètres ou cabinets. Même recherche, même carte ---
+  const outil = s.outil;
+  const cab = outil === 'cabinets';
+  const donnees = cab ? cabinets : geometres;
+  const tous = React.useMemo(() => geometres.concat(cabinets), [geometres, cabinets]);
+  const trouver = id => tous.find(g => g.id === id) || null;
+
   // --- Données dérivées du tableau ---
   const regions = React.useMemo(() => [...new Set(villes.map(v => v.region).filter(Boolean))], [villes]);
   const cityCount = React.useMemo(() => {
     const c = {};
-    geometres.forEach(m => { if (m.villeResolue) c[m.ville] = (c[m.ville] || 0) + 1; });
+    donnees.forEach(m => { if (m.villeResolue) c[m.ville] = (c[m.ville] || 0) + 1; });
     return c;
-  }, [geometres]);
+  }, [donnees]);
   const regCount = React.useMemo(() => {
     const c = {};
-    geometres.forEach(m => { if (m.villeResolue && m.region) c[m.region] = (c[m.region] || 0) + 1; });
+    donnees.forEach(m => { if (m.villeResolue && m.region) c[m.region] = (c[m.region] || 0) + 1; });
     return c;
-  }, [geometres]);
+  }, [donnees]);
   const nCities = villes.filter(v => v.region !== HORS_CAMEROUN).length;
   const nRegions = regions.filter(r => r !== HORS_CAMEROUN).length;
 
   const filtresCourants = { cats: s.cats, inclHon: s.inclHon, region: s.region, city: s.city, radius: s.radius };
   const { liste: results, mesure } = React.useMemo(
-    () => filtrer(geometres, { textQ: s.textQ, anchor: s.anchor, cats: s.cats, inclHon: s.inclHon, region: s.region, city: s.city, radius: s.radius }),
-    [geometres, s.textQ, s.anchor, s.cats, s.inclHon, s.region, s.city, s.radius]
+    () => filtrer(donnees, { textQ: s.textQ, anchor: s.anchor, cats: s.cats, inclHon: s.inclHon, region: s.region, city: s.city, radius: s.radius }),
+    [donnees, s.textQ, s.anchor, s.cats, s.inclHon, s.region, s.city, s.radius]
   );
-  const selM = s.sel ? geometres.find(g => g.id === s.sel) : null;
-  const nActive = (['privee', 'experts', 'topo'].filter(k => !s.cats[k]).length) + (s.region !== TOUTES ? 1 : 0)
+  const selM = s.sel ? trouver(s.sel) : null;
+  const nActive = (cab ? 0 : ['privee', 'experts', 'topo'].filter(k => !s.cats[k]).length) + (s.region !== TOUTES ? 1 : 0)
     + (s.city !== TOUTES ? 1 : 0) + (s.radius ? 1 : 0) + (s.inclHon ? 1 : 0);
 
   // --- Ce que la carte montre ---
@@ -163,10 +179,10 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
     let liste;
     if (view === 'results' || view === 'detail' || view === 'filters') liste = s.geoState ? [] : results;
     else if (view === 'report') liste = [];
-    else liste = filtrer(geometres, { textQ: '', anchor: null, cats: s.cats, inclHon: s.inclHon, region: s.region, city: s.city, radius: null }).liste;
+    else liste = filtrer(donnees, { textQ: '', anchor: null, cats: s.cats, inclHon: s.inclHon, region: s.region, city: s.city, radius: null }).liste;
     if (selM && !liste.find(m => m.id === selM.id)) liste = liste.concat([selM]);
     return liste;
-  }, [view, s.geoState, results, geometres, s.cats, s.inclHon, s.region, s.city, selM]);
+  }, [view, s.geoState, results, donnees, s.cats, s.inclHon, s.region, s.city, selM]);
 
   const membresCarte = React.useMemo(
     () => shown.filter(m => m.villeResolue).map(m => ({ id: m.id, lat: m.lat, lon: m.lon, profil: m.profil })),
@@ -209,14 +225,21 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
     if (s.view === 'report' && s.rep && s.rep.step > 1 && s.rep.step < 4) { setRepStep(s.rep.step - 1); return; }
     const stack = s.stack.slice();
     const prev = stack.pop() || 'home';
+    if (typeof prev === 'object') {
+      // Retour d'un lien croisé : on retrouve l'outil et la fiche d'origine.
+      const m = trouver(prev.sel);
+      patch({ view: prev.view, outil: prev.outil, sel: prev.sel, stack, sheet: sheetFor(prev.view), dragH: null });
+      if (m && m.villeResolue) voler(m.lat, m.lon, 14);
+      return;
+    }
     const p = { view: prev, stack, sheet: sheetFor(prev), dragH: null };
     if (s.view === 'detail') p.sel = null;
     if (prev === 'home') Object.assign(p, { textQ: '', anchor: null, q: '', qErr: '', geoState: null, sel: null });
     patch(p);
   };
-  const goHome = () => {
+  const goHome = p => {
     geoToken.current += 1;
-    patch({ view: 'home', stack: [], q: '', qErr: '', textQ: '', anchor: null, sel: null, geoState: null, sheet: 'mid', dragH: null, rep: null, me: null, radius: null });
+    patch({ ...(p || {}), view: 'home', stack: [], q: '', qErr: '', textQ: '', anchor: null, sel: null, geoState: null, sheet: 'mid', dragH: null, rep: null, me: null, radius: null });
     if (mapApi.current) mapApi.current.overview();
   };
   const toast = (text, tone) => {
@@ -228,13 +251,15 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
   // --- Recherche ---
   const voler = (lat, lon, z) => { if (mapApi.current) mapApi.current.flyTo(lat, lon, z); };
 
-  function runSearch(raw) {
+  // `o` : outil imposé (lien partagé lu avant que l'état ne soit à jour).
+  function runSearch(raw, o) {
+    const jeu = (o || outil) === 'cabinets' ? cabinets : geometres;
     const q = (raw !== undefined ? raw : s.q).trim();
-    if (!q) { patch({ qErr: T('Tapez une ville, un quartier, un nom ou un numéro.', 'Type a town, area, name or number.') }); return; }
+    if (!q) { patch({ qErr: (o || outil) === 'cabinets' ? T('Tapez un nom de cabinet, une ville ou un n° d\'agrément.', 'Type a firm name, a town or an approval no.') : T('Tapez une ville, un quartier, un nom ou un numéro.', 'Type a town, area, name or number.') }); return; }
     geoToken.current += 1;
     const base = { q, qErr: '', geoState: null, sel: null, textQ: '', anchor: null, radius: null };
     if (s.view !== 'results') go('results', base); else patch({ ...base, sheet: 'mid' });
-    const r = interpreter(q, { villes, regions, geometres });
+    const r = interpreter(q, { villes, regions, geometres: jeu });
     if (r.type === 'quartier' || r.type === 'ville') {
       patch({ anchor: r.anchor });
       voler(r.anchor.coord[0], r.anchor.coord[1], r.zoom);
@@ -247,7 +272,7 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
       openDetail(r.membre, true);
     } else {
       patch({ textQ: q });
-      const res = filtrer(geometres, { textQ: q, anchor: null, ...filtresCourants }).liste;
+      const res = filtrer(jeu, { textQ: q, anchor: null, ...filtresCourants }).liste;
       const vs = [...new Set(res.filter(m => m.villeResolue).map(m => m.ville))];
       if (res.length && vs.length === 1) voler(res[0].centre[0], res[0].centre[1], 12);
       else if (mapApi.current) mapApi.current.overview();
@@ -264,7 +289,7 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
       const me = [pos.coords.latitude, pos.coords.longitude];
       const anchor = { kind: 'me', label: 'me', coord: me };
       patch({ geoState: null, me, anchor });
-      const proches = filtrer(geometres, { textQ: '', anchor, ...filtresCourants, city: TOUTES, region: TOUTES, radius: null }).liste;
+      const proches = filtrer(donnees, { textQ: '', anchor, ...filtresCourants, city: TOUTES, region: TOUTES, radius: null }).liste;
       if (proches.length) voler(me[0], me[1], 12); else if (mapApi.current) mapApi.current.overview();
     }, () => { if (jeton === geoToken.current) patch({ geoState: 'denied', sheet: 'full' }); },
     { timeout: 12000, maximumAge: 300000 });
@@ -275,9 +300,20 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
     if (m.villeResolue) voler(m.lat, m.lon, 14);
   }
 
+  // Lien croisé : d'une fiche cabinet vers la fiche d'un de ses géomètres, ou
+  // l'inverse. L'outil bascule, et « Retour » ramène à la fiche d'origine.
+  function ouvrirCroise(m) {
+    const o = m.profil === 'cabinet' ? 'cabinets' : 'geometres';
+    setS(st => ({
+      ...st, stack: st.stack.concat([{ view: st.view, outil: st.outil, sel: st.sel }]).slice(-12),
+      outil: o, view: 'detail', sel: m.id, sheet: 'mid', dragH: null
+    }));
+    if (m.villeResolue) voler(m.lat, m.lon, 14);
+  }
+
   const onMapSelect = id => {
     if (!id) return;
-    const m = geometres.find(g => g.id === id);
+    const m = trouver(id);
     if (m) openDetail(m);
   };
   const onPickVille = ville => runSearch(ville);
@@ -297,8 +333,14 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
     if (mapApi.current) mapApi.current.overview();
   };
 
+  const choisirOutil = o => {
+    if (o === outil && s.screen === 'app') return;
+    goHome({ outil: o, screen: 'app', textQ: '', q: '', region: TOUTES, city: TOUTES });
+  };
+  const versChoix = () => { geoToken.current += 1; patch({ screen: 'choix', view: 'home', stack: [], sel: null, q: '', qErr: '', textQ: '', anchor: null, geoState: null }); };
+
   const setLang = l => { ecrireStockage('ogec-lang', l); patch({ lang: l }); };
-  const finOnboarding = () => { ecrireStockage('ogec-onb', '1'); patch({ screen: 'app' }); };
+  const finOnboarding = () => { ecrireStockage('ogec-onb', '1'); patch({ screen: 'choix' }); };
 
   const anchorLabel = a => (!a ? '' : a.kind === 'me' ? T('Autour de vous', 'Near you') : a.kind === 'region' ? rn(a.label) : a.label);
 
@@ -311,6 +353,7 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
   // ======================= Contexte transmis aux écrans =======================
   const A = {
     s, patch, lang, en, t, T, rn, pl, C, mobile, width,
+    outil, cab, donnees, cabinets, trouver, ouvrirCroise, choisirOutil, versChoix,
     geometres, villes, regions, cityCount, regCount, nCities, nRegions, nonLocalises, source,
     results, mesure, nR: results.length, selM, nActive, filtresCourants, anchorLabel,
     go, back, goHome, toast, runSearch, nearMe, openDetail, openFilters, openReport, setRep, setRepStep, showAll,
@@ -318,10 +361,10 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
   };
 
   const vues = { places: Places, results: Results, detail: Detail, filters: Filters, legend: Legend, report: Report, help: Help, about: About, menu: Menu };
-  const Vue = view === 'home' ? Home : vues[view];
+  const Vue = view === 'home' ? Home : view === 'detail' && selM && selM.profil === 'cabinet' ? DetailCabinet : vues[view];
   const titres = en
-    ? { results: 'Results', detail: 'Surveyor profile', filters: 'Filters', legend: 'How to read the map', report: s.rep && s.rep.type === 'maj' ? 'Update my profile' : 'Report a problem', help: 'Help', about: 'About and sources', menu: 'Menu', places: 'Regions and towns' }
-    : { results: 'Résultats', detail: 'Fiche du géomètre', filters: 'Filtres', legend: 'Comment lire la carte', report: s.rep && s.rep.type === 'maj' ? 'Mettre à jour ma fiche' : 'Signaler un problème', help: 'Aide', about: 'À propos et sources', menu: 'Menu', places: 'Régions et villes' };
+    ? { results: 'Results', detail: cab ? 'Firm profile' : 'Surveyor profile', filters: 'Filters', legend: 'How to read the map', report: s.rep && s.rep.type === 'maj' ? 'Update my profile' : 'Report a problem', help: 'Help', about: 'About and sources', menu: 'Menu', places: 'Regions and towns' }
+    : { results: 'Résultats', detail: cab ? 'Fiche du cabinet' : 'Fiche du géomètre', filters: 'Filtres', legend: 'Comment lire la carte', report: s.rep && s.rep.type === 'maj' ? 'Mettre à jour ma fiche' : 'Signaler un problème', help: 'Aide', about: 'À propos et sources', menu: 'Menu', places: 'Régions et villes' };
   const panelTitle = titres[view] || t.appTitle;
 
   // --- Poignée du tiroir mobile ---
@@ -361,14 +404,15 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
     : '';
 
   if (s.screen === 'onb') return <Onboarding A={A} />;
+  if (s.screen === 'choix') return <Choix A={A} />;
 
   return (
     <div className={`app${listeSeule ? ' app--liste' : ''}`} style={{ '--pw': panneauLarge + 'px', '--sheet-h': sheetPx + 'px' }}>
       <header className="app__head">
-        <button type="button" className="head__home" onClick={goHome} aria-label={t.homeAria}>
+        <button type="button" className="head__home" onClick={versChoix} aria-label={T('Revenir au choix de l\'outil', 'Back to the choice of tool')}>
           <img src={chemin('/brand/logo-ogec-sombre.svg')} alt="OGEC" className="head__logo" />
           <span className="head__titre hide-mobile">
-            <span className="head__t1">{t.appTitle}</span>
+            <span className="head__t1">{cab ? T('Annuaire des cabinets', 'Firm directory') : t.appTitle}</span>
             <span className="head__t2">{t.appSub}</span>
           </span>
         </button>
@@ -381,10 +425,16 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
       </header>
 
       <form role="search" className="app__search" onSubmit={e => { e.preventDefault(); runSearch(); }}>
+        <Bascule
+          valeur={outil} onChange={choisirOutil} label={T('Que vérifier ?', 'What to check?')}
+          options={[{ v: 'geometres', l: T('Géomètres', 'Surveyors') }, { v: 'cabinets', l: T('Cabinets', 'Firms') }]}
+        />
         <div className="search__row">
           <Input
-            type="search" enterKeyHint="search" aria-label={t.searchAria}
-            placeholder={width != null && width < DESKTOP_BP ? T('Ville, quartier ou nom', 'Town, area or name') : T('Ville, quartier, nom ou n°', 'Town, area, name or no.')}
+            type="search" enterKeyHint="search" aria-label={cab ? T('Rechercher un cabinet par nom, ville ou n° d\'agrément', 'Search a firm by name, town or approval no.') : t.searchAria}
+            placeholder={cab
+              ? (width != null && width < DESKTOP_BP ? T('Cabinet ou ville', 'Firm or town') : T('Nom du cabinet, ville, géomètre ou n°', 'Firm name, town, surveyor or no.'))
+              : (width != null && width < DESKTOP_BP ? T('Ville, quartier ou nom', 'Town, area or name') : T('Ville, quartier, nom ou n°', 'Town, area, name or no.'))}
             value={s.q} onChange={e => patch({ q: e.target.value, qErr: '' })} error={s.qErr}
             prefix={<Icon name="search" />}
           />
@@ -428,8 +478,8 @@ export function AnnuaireApp({ geometres, villes, nonLocalises, source }) {
             </button>
             {legendOpen ? (
               <ul className="legend__list">
-                {['privee', 'experts', 'topo'].map(k => (
-                  <li key={k}><span className="legend__sym"><Sym profil={k} size={14} /></span>{C[k].chip}</li>
+                {(cab ? ['cabinet'] : ['privee', 'experts', 'topo']).map(k => (
+                  <li key={k}><span className="legend__sym"><Sym profil={k} size={14} /></span>{k === 'cabinet' ? T('Cabinet agréé', 'Approved firm') : C[k].chip}</li>
                 ))}
                 <li><span className="legend__sym"><span className="sym-carre-encre" /></span>{T('Plusieurs dans la ville', 'Several in the town')}</li>
                 <li><button type="button" className="link" onClick={() => go('legend')}>{t.howRead}</button></li>

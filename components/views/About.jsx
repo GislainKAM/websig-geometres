@@ -5,7 +5,7 @@ import { dateCourte } from '../../lib/i18n.js';
 
 /** Sources, fraîcheur et limites des données. Le statut de relecture est celui de la source, pas un texte figé. */
 export function About({ A }) {
-  const { t, T, source, geometres, nonLocalises, openReport } = A;
+  const { t, T, source, geometres, cabinets, nonLocalises, openReport } = A;
   const verifie = source && source.statut === 'verifie';
   const fraicheur = T('Transcription du ', 'Transcribed on ') + dateCourte(source.dateTranscription)
     + (verifie ? T(' · relue le ', ' · reviewed on ') + dateCourte(source.dateVerification) : T(' · non vérifiée', ' · not verified'));
@@ -18,6 +18,7 @@ export function About({ A }) {
       </div>
       <dl className="dl dl--liste">
         <div className="dl__c"><dt>{t.srcLbl}</dt><dd>{T('Tableau officiel de l\'Ordre 2026, ', 'Official 2026 Register of the Order, ')}{geometres.length}{T(' inscrits.', ' registered.')}</dd></div>
+        <div className="dl__c"><dt>{T('Cabinets', 'Firms')}</dt><dd>{T(`${cabinets.length} cabinets, tirés de la liste des Géomètres-Experts agréés en clientèle privée : c'est la seule liste du tableau qui nomme un cabinet. Les autres géomètres déclarent un lieu de service (administration, entreprise), qui n'est pas un cabinet agréé. Le tableau ne donne pas l'adresse des cabinets : le point sur la carte est la ville déclarée.`, `${cabinets.length} firms, taken from the list of Chartered Surveyors approved for private practice: it is the only list in the register that names a firm. Other surveyors declare a place of work (administration, company), which is not an approved firm. The register does not give firms' addresses: the point on the map is the declared town.`)}</dd></div>
         <div className="dl__c"><dt>{t.updated}</dt><dd>{fraicheur} <Badge tone={verifie ? 'agree' : 'alerte'}>{verifie ? T('Relue', 'Reviewed') : T('Non vérifiée', 'Unverified')}</Badge></dd></div>
         {source.ajouts.n ? (
           <div className="dl__c"><dt>{T('Inscriptions récentes', 'Recent registrations')}</dt><dd>{T(`${source.ajouts.n} géomètres ajoutés d'après la ${source.ajouts.decisions.join(' ; ').replace(/^Décision/, 'décision')}. Seuls leur nom et leur matricule figurent dans la décision : ville, téléphone et e-mail ne sont pas connus. Ces fiches n'ont pas été relues.`, `${source.ajouts.n} surveyors added from ${source.ajouts.decisions.join('; ')}. The decision gives only their name and registration number: town, phone and email are not known. These profiles have not been reviewed.`)}</dd></div>

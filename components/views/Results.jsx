@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Badge, Icon } from '../ui/index.js';
-import { Sym, Avatar } from '../Bits.jsx';
+import { Sym, Avatar, Vignette } from '../Bits.jsx';
 import { formatKm } from '../../lib/geo.js';
 import { TOUTES, filtresInitiaux } from '../../lib/recherche.js';
 
@@ -15,7 +15,8 @@ function PuceVille({ ville, n, onClick }) {
 
 /** Liste de résultats : recherche, autour de moi, ville, région ou tout le tableau. */
 export function Results({ A }) {
-  const { s, patch, t, T, pl, rn, C, results, mesure, nR, nActive, anchorLabel, openDetail, openFilters, openReport, runSearch, nearMe, cityCount } = A;
+  const { s, patch, t, T, pl, rn, C, results, mesure, nR, nActive, anchorLabel, openDetail, openFilters, openReport, runSearch, nearMe, cityCount, cab } = A;
+  const unite = cab ? [['cabinet', 'cabinets'], ['firm', 'firms']] : [['géomètre', 'géomètres'], ['surveyor', 'surveyors']];
   const villesChips = VILLES_RACCOURCIS.filter(v => cityCount[v]);
 
   if (s.geoState === 'locating') {
@@ -56,8 +57,8 @@ export function Results({ A }) {
   }
 
   let etiquette;
-  if (s.anchor) etiquette = anchorLabel(s.anchor) + ' · ' + pl(nR, ['géomètre', 'géomètres'], ['surveyor', 'surveyors']);
-  else if (!s.textQ) etiquette = T('Tout le tableau', 'Full register') + ' · ' + pl(nR, ['géomètre', 'géomètres'], ['surveyor', 'surveyors']);
+  if (s.anchor) etiquette = anchorLabel(s.anchor) + ' · ' + pl(nR, unite[0], unite[1]);
+  else if (!s.textQ) etiquette = (cab ? T('Tous les cabinets', 'All firms') : T('Tout le tableau', 'Full register')) + ' · ' + pl(nR, unite[0], unite[1]);
   else etiquette = '« ' + s.textQ + ' » · ' + pl(nR, ['résultat', 'résultats'], ['result', 'results']);
 
   const geoTags = [];
@@ -73,18 +74,25 @@ export function Results({ A }) {
   let derniere = null;
   results.forEach(m => {
     const serie = String(m.identifiant).charAt(0).toUpperCase() || '—';
-    if (!mesure && serie !== derniere) {
+    if (!mesure && !cab && serie !== derniere) {
       lignes.push({ titre: serie, n: results.filter(x => (String(x.identifiant).charAt(0).toUpperCase() || '—') === serie).length });
       derniere = serie;
     }
     lignes.push({ m });
   });
 
-  const titreVide = s.textQ
+  const titreVide = cab
+    ? (s.textQ ? T('Aucun cabinet ne correspond à « ', 'No firm matches “') + s.textQ + T(' »', '”')
+      : s.anchor && s.anchor.kind === 'me' && !nActive ? T('Aucun cabinet à moins de 80 km de votre position', 'No firm within 80 km of your location')
+      : s.anchor && s.anchor.kind !== 'me' ? T('Aucun cabinet déclaré à ', 'No firm declared in ') + anchorLabel(s.anchor)
+      : T('Aucun cabinet avec ces filtres', 'No firm with these filters'))
+    : s.textQ
     ? T('Aucun géomètre ne correspond à « ', 'No surveyor matches “') + s.textQ + T(' »', '”')
     : s.anchor && s.anchor.kind === 'me' && !nActive ? t.noneNear
     : T('Aucun géomètre avec ces filtres', 'No surveyor with these filters');
-  const texteVide = nActive
+  const texteVide = cab && !nActive
+    ? T('Vérifiez l\'orthographe, ou cherchez une ville proche. Un cabinet se trouve aussi par le nom de son géomètre ou son n° d\'agrément (A050). Seuls les Géomètres-Experts agréés en clientèle privée ont un cabinet au tableau.', 'Check the spelling, or search a nearby town. A firm can also be found by its surveyor\'s name or approval no. (A050). Only Chartered Surveyors approved for private practice have a firm in the register.')
+    : nActive
     ? T('Certains filtres réduisent la liste. Retirez-en un, ou essayez une autre ville.', 'Some filters narrow the list. Remove one, or try another town.')
     : T('Vérifiez l\'orthographe, ou cherchez une ville proche. Un numéro d\'inscription s\'écrit avec une lettre et trois chiffres (A055).', 'Check the spelling, or search a nearby town. A registration number is one letter and three digits (A055).');
 
@@ -102,7 +110,7 @@ export function Results({ A }) {
           </div>
         ) : null}
         <div className="puces">
-          {PUCES.map(k => (
+          {(cab ? [] : PUCES).map(k => (
             <button key={k} type="button" aria-pressed={!!s.cats[k]} className={`puce${s.cats[k] ? ' puce--on' : ''}`} onClick={() => toggle(k)}>
               {(s.cats[k] ? '✓ ' : '') + C[k].chip}
             </button>
@@ -117,11 +125,11 @@ export function Results({ A }) {
         <div className="res__vide" data-screen-label="09 Aucun résultat">
           <h2>{titreVide}</h2>
           <p>{texteVide}</p>
-          {nActive ? <Button onClick={() => patch({ ...filtresInitiaux() })}>{t.showAllTypes}</Button> : null}
+          {nActive ? <Button onClick={() => patch({ ...filtresInitiaux() })}>{cab ? T('Retirer les filtres', 'Remove filters') : t.showAllTypes}</Button> : null}
           <div className="puces">
             {villesChips.slice(0, 4).map(v => <PuceVille key={v} ville={v} n={cityCount[v]} onClick={() => runSearch(v)} />)}
           </div>
-          <button type="button" className="link link--bloc" onClick={() => openReport(null, null)}>{t.notListed}</button>
+          <button type="button" className="link link--bloc" onClick={() => openReport(null, null)}>{cab ? T('Le cabinet qu\'on vous a présenté n\'apparaît pas ? Le signaler', 'Firm you were introduced to is not listed? Report it') : t.notListed}</button>
         </div>
       ) : (
         <>
@@ -130,6 +138,23 @@ export function Results({ A }) {
               <li key={'t' + l.titre} className="res__serie" aria-hidden="true">{T('Série ', 'Series ')}{l.titre}<span>{l.n}</span></li>
             ) : (
               <li key={l.m.id}>
+                {l.m.profil === 'cabinet' ? (
+                  <button type="button" className="rang" onClick={() => openDetail(l.m)}>
+                    <span className="rang__av">
+                      <Vignette cabinet={l.m} />
+                      <span className="rang__sym"><Sym profil="cabinet" size={10} /></span>
+                    </span>
+                    <span className="rang__txt">
+                      <span className="rang__nom">{l.m.nom}</span>
+                      <span className="rang__sous">{l.m.responsables.map(r => r.interim ? r.interim.nom + T(' (intérim)', ' (interim)') : r.nom).join(' · ')}</span>
+                      <span className="rang__lieu">
+                        {l.m.ville || T('Ville non renseignée', 'Town not given')}
+                        {mesure && l.m.d != null ? T(' · à ', ' · ') + formatKm(l.m.d) : ''}
+                      </span>
+                    </span>
+                    <span className="rang__num">{l.m.agrements.join(' ')}<Icon name="chevR" /></span>
+                  </button>
+                ) : (
                 <button type="button" className="rang" onClick={() => openDetail(l.m)}>
                   <span className="rang__av">
                     <Avatar profil={l.m.profil} />
@@ -145,6 +170,7 @@ export function Results({ A }) {
                   </span>
                   <span className="rang__num">{l.m.identifiant}<Icon name="chevR" /></span>
                 </button>
+                )}
               </li>
             )))}
           </ul>

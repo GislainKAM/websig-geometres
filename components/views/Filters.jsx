@@ -8,18 +8,18 @@ import { filtrer, TOUTES, RAYONS, filtresInitiaux } from '../../lib/recherche.js
  * validation. Rien n'est appliqué tant qu'on n'a pas validé.
  */
 export function Filters({ A }) {
-  const { s, patch, back, t, T, pl, rn, C, geometres, regions, regCount, cityCount, villes, anchorLabel, nearMe } = A;
+  const { s, patch, back, t, T, pl, rn, C, donnees, cab, regions, regCount, cityCount, villes, anchorLabel, nearMe } = A;
   const dr = s.draft || { cats: s.cats, inclHon: s.inclHon, region: s.region, city: s.city, radius: s.radius };
   const setDraft = p => patch(st => ({ draft: { ...st.draft, ...p } }));
 
-  const compter = f => filtrer(geometres, { textQ: s.textQ, anchor: s.anchor, ...f }).liste;
+  const compter = f => filtrer(donnees, { textQ: s.textQ, anchor: s.anchor, ...f }).liste;
   const resultat = compter(dr);
   const base = compter({ cats: { privee: true, experts: true, topo: true }, inclHon: true, region: dr.region, city: dr.city, radius: dr.radius });
 
   const optionsRegion = [{ value: TOUTES, label: T('Toutes les régions', 'All regions') }]
-    .concat(regions.slice().sort((a, b) => (regCount[b] || 0) - (regCount[a] || 0)).map(r => ({ value: r, label: `${rn(r)} · ${regCount[r] || 0}` })));
+    .concat(regions.filter(r => regCount[r]).slice().sort((a, b) => (regCount[b] || 0) - (regCount[a] || 0)).map(r => ({ value: r, label: `${rn(r)} · ${regCount[r] || 0}` })));
   const optionsVille = [{ value: TOUTES, label: T('Toutes les villes', 'All towns') }]
-    .concat(villes.filter(v => dr.region === TOUTES || v.region === dr.region)
+    .concat(villes.filter(v => cityCount[v.ville] && (dr.region === TOUTES || v.region === dr.region))
       .sort((a, b) => cityCount[b.ville] - cityCount[a.ville]).map(v => ({ value: v.ville, label: `${v.ville} · ${cityCount[v.ville]}` })));
 
   const ancrageDistance = !!(s.anchor && s.anchor.coord && s.anchor.kind !== 'region');
@@ -72,6 +72,7 @@ export function Filters({ A }) {
           </div>
         </div>
 
+        {cab ? null : <>
         <h3 className="filtres__h">{t.types}</h3>
         {types.map(k => (
           <div key={k} className="filtres__type">
@@ -96,12 +97,13 @@ export function Filters({ A }) {
             <span className="muted muted--s">{t.inclHonT}</span>
           </div>
         ) : null}
+        </>}
       </div>
 
       <div className="filtres__pied">
         <Button size="lg" full disabled={vide} onClick={appliquer}>
-          {vide ? T('Aucun géomètre avec ces choix', 'No surveyor with these choices')
-            : T('Afficher ', 'Show ') + pl(resultat.length, ['géomètre', 'géomètres'], ['surveyor', 'surveyors'])}
+          {vide ? (cab ? T('Aucun cabinet avec ces choix', 'No firm with these choices') : T('Aucun géomètre avec ces choix', 'No surveyor with these choices'))
+            : T('Afficher ', 'Show ') + (cab ? pl(resultat.length, ['cabinet', 'cabinets'], ['firm', 'firms']) : pl(resultat.length, ['géomètre', 'géomètres'], ['surveyor', 'surveyors']))}
         </Button>
         <Button variant="ghost" full onClick={() => patch({ draft: { ...filtresInitiaux() } })}>{t.resetAll}</Button>
       </div>

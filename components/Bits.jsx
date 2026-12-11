@@ -1,9 +1,11 @@
 import React from 'react';
-import { PROFILS } from '../lib/geometres.js';
+import { PROFILS, PROFIL_CABINET } from '../lib/geometres.js';
+import { initiales } from '../lib/cabinets.js';
+import { chemin } from '../lib/config.js';
 import { lonToPx, latToPx } from '../lib/geo.js';
 import { symboleURI, BUSTE } from '../lib/markers.js';
 
-const SYMBOLE = Object.fromEntries(PROFILS.map(p => [p.slug, p.symbole]));
+const SYMBOLE = Object.fromEntries(PROFILS.concat([PROFIL_CABINET]).map(p => [p.slug, p.symbole]));
 
 /**
  * Symbole de catégorie : le même buste dans son contenant que sur la carte.
@@ -23,6 +25,15 @@ export function Avatar({ profil, size = 44, bordure = false }) {
   return (
     <span className={`av av--${profil}${bordure ? ' av--bord' : ''}`} style={{ '--s': size + 'px' }} aria-hidden="true">
       <svg viewBox="-12 -12 24 24" width={size * 0.64} height={size * 0.64} dangerouslySetInnerHTML={{ __html: BUSTE('currentColor', 1.5) }} />
+    </span>
+  );
+}
+
+/** Vignette d'un cabinet : son vrai logo s'il a été fourni, sinon ses initiales. */
+export function Vignette({ cabinet, size = 44, bordure = false }) {
+  return (
+    <span className={`vig${cabinet.logo ? ' vig--logo' : ''}${bordure ? ' vig--bord' : ''}`} style={{ '--s': size + 'px' }} aria-hidden="true">
+      {cabinet.logo ? <img src={chemin(cabinet.logo)} alt="" /> : initiales(cabinet.nom)}
     </span>
   );
 }
@@ -50,4 +61,22 @@ export function Aerial({ lat, lon, z, demiLargeur, demiHauteur }) {
     }
   }
   return <span className="aerial" aria-hidden="true">{tuiles}</span>;
+}
+
+/**
+ * Sélecteur à deux (ou trois) positions : l'outil courant (Géomètres /
+ * Cabinets). Boutons radio, pas des onglets : le choix change ce que la
+ * recherche, la liste et la carte montrent. Cible tactile 44 px.
+ */
+export function Bascule({ valeur, options, onChange, label }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="bascule">
+      {options.map(o => (
+        <button
+          key={o.v} type="button" role="radio" aria-checked={valeur === o.v}
+          className={`bascule__opt${valeur === o.v ? ' bascule__opt--on' : ''}`} onClick={() => onChange(o.v)}
+        >{o.l}</button>
+      ))}
+    </div>
+  );
 }

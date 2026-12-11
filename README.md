@@ -33,8 +33,21 @@ recherche.
   étapes qui prépare un message que l'utilisateur envoie lui-même (lien
   `mailto:`, ou copie du message). Aucun envoi côté serveur — voir
   `lib/config.js`.
+- **Annuaire des cabinets** (11 décembre 2026) : à l'arrivée, une page de
+  transition propose deux outils, *Vérifier un géomètre* et *Vérifier un
+  cabinet* ; un sélecteur Géomètres / Cabinets au-dessus de la recherche
+  permet ensuite de passer de l'un à l'autre. Même recherche (nom du cabinet,
+  ville, quartier, région, nom du géomètre, n° d'agrément), même carte
+  (symbole « bâtiment » sur carré bleu foncé), mêmes filtres de zone, fiche
+  cabinet avec le ou les géomètres agréés qui en répondent (intérims « ai »
+  du tableau lus et reliés à la fiche de l'intérimaire), liens croisés
+  fiche géomètre ↔ fiche cabinet avec retour à la fiche d'origine. Données :
+  `lib/cabinets.js`, dérivées de la seule liste 1 du tableau (39 cabinets).
+  Liens : `#outil=cabinets`, `#s=cabinet&id=cab-soprafair`,
+  `#s=results&q=Douala&outil=cabinets`.
 - Aide et questions fréquentes, « comment lire la carte », À propos et
-  sources (fraîcheur dérivée de la source), présentation du premier passage.
+  sources (fraîcheur dérivée de la source), présentation (plus affichée
+  d'office depuis la page de transition : « Comment ça marche ? » et menu).
 - Hors connexion : la liste déjà chargée reste consultable, le fond de carte
   tombe sur la trame millimétrée du système de design.
 
